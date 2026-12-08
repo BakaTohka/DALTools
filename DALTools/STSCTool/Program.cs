@@ -51,6 +51,7 @@ namespace STSCTool
                         continue;
                     }
 
+                    bool parsed = true;
                     try
                     {
                         file.Load(args[i]);
@@ -61,7 +62,16 @@ namespace STSCTool
                         Console.WriteLine("or the opcode being read is not yet implemented");
                         Console.WriteLine("Please check the output file for finding out what instruction went wrong.");
                         Console.WriteLine("Disassembler must abort now!");
-                        Console.ReadKey(true);
+                        parsed = false;
+                        if (args.Length == 1)
+                            Console.ReadKey(true);
+                    }
+                    if (!parsed)
+                    {
+                        // 只写 .partial.txt 便于排查，不产出“看起来正常”的残缺 txt
+                        File.WriteAllLines(Path.ChangeExtension(args[i], ".partial.txt"),
+                            STSCTextHandler.ConvertToText(file), Encoding.UTF8);
+                        continue;
                     }
                     File.WriteAllLines(Path.ChangeExtension(args[i], ".txt"), STSCTextHandler.ConvertToText(file), Encoding.UTF8);
                 }
